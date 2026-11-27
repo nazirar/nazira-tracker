@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nazira Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="badge">PKL Edition · Nov 2026 – Apr 2027</span>
+        <h1>Nazira Tracker</h1>
+      </div>
+      <div class="saldo-box">
+        <span>Saldo Tersedia</span>
+        <strong id="saldoTersedia">Rp0</strong>
+      </div>
+    </div>
+
+    <nav class="container nav-tabs" aria-label="Menu Utama">
+      <button class="tab-btn active" data-tab="ringkasan">Ringkasan</button>
+      <button class="tab-btn" data-tab="pemasukan">Pemasukan</button>
+      <button class="tab-btn" data-tab="pengeluaran">Pengeluaran</button>
+      <button class="tab-btn" data-tab="wishlist">Wishlist</button>
+      <button class="tab-btn" data-tab="anggaran">Anggaran & Laporan</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: RINGKASAN + KALENDER NOV 2026 - APR 2027 -->
+    <section id="tab-ringkasan" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="card">
+          <p class="muted">Total Pemasukan</p>
+          <h2 id="totalPemasukan" class="text-green">Rp0</h2>
+        </div>
+        <div class="card">
+          <p class="muted">Total Pengeluaran</p>
+          <h2 id="totalPengeluaran" class="text-burgundy">Rp0</h2>
+        </div>
+        <div class="card card-burgundy">
+          <p class="muted-light">Sisa Siap Ditabung</p>
+          <h2 id="sisaTabungan">Rp0</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Kalender Bulanan (Nov 2026 – Apr 2027)</h2>
+            <p class="muted">Klik tanggal untuk lihat rincian pemasukan & pengeluaran hari itu.</p>
+          </div>
+          <div class="month-controls">
+            <button id="prevMonthBtn" class="btn-soft" type="button">←</button>
+            <select id="monthSelect" class="input-select"></select>
+            <button id="nextMonthBtn" class="btn-soft" type="button">→</button>
+          </div>
+        </div>
+
+        <div class="month-summary" id="monthSummary"></div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="day-detail" id="dayDetail"></div>
+      </div>
+
+      <div class="card">
+        <h2>Catatan Terbaru</h2>
+        <div id="recentList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PEMASUKAN -->
+    <section id="tab-pemasukan" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Daftar Pemasukan</h2>
+            <p class="muted">Uang operasional PKL Rp1.300.000/bulan atau uang tambahan lainnya.</p>
+          </div>
+          <button class="btn-primary" type="button" onclick="openTxModal('income')">+ Tambah Pemasukan</button>
+        </div>
+        <div id="incomeList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENGELUARAN -->
+    <section id="tab-pengeluaran" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Daftar Pengeluaran</h2>
+            <p class="muted">Jajan, minum, paket data, nongkrong, dan pengeluaran harian lainnya.</p>
+          </div>
+          <button class="btn-primary" type="button" onclick="openTxModal('expense')">+ Tambah Pengeluaran</button>
+        </div>
+        <div id="expenseList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WISHLIST -->
+    <section id="tab-wishlist" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Wishlist Impian</h2>
+            <p class="muted">Tambah sendiri barang impianmu lalu cicil tabungannya.</p>
+          </div>
+        </div>
+
+        <form id="wishlistForm" class="wishlist-form">
+          <input type="text" id="wishTitle" placeholder="Nama impian (misal: Tablet / Kamera / Bali)" required />
+          <input type="text" id="wishTarget" inputmode="numeric" placeholder="Target (misal: 3.500.000)" required />
+          <button type="submit" class="btn-primary">+ Tambah Wishlist</button>
+        </form>
+
+        <div id="wishlistGrid" class="wishlist-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ANGGARAN & LAPORAN -->
+    <section id="tab-anggaran" class="tab-panel">
+      <div class="card">
+        <h2>Pengaturan Anggaran Bulanan</h2>
+        <p class="muted">Sesuaikan acuan uang operasional PKL dan batas pengeluaran per kategori.</p>
+
+        <form id="budgetForm" class="budget-form">
+          <label>
+            Uang Operasional PKL / Bulan (Rp)
+            <input type="text" id="monthlyIncomeInput" inputmode="numeric" required />
+          </label>
+          <label>
+            Batas Jajan / Bulan (Rp)
+            <input type="text" id="limitJajanInput" inputmode="numeric" required />
+          </label>
+          <label>
+            Batas Minuman / Bulan (Rp)
+            <input type="text" id="limitMinumanInput" inputmode="numeric" required />
+          </label>
+          <label>
+            Batas Kuota / Bulan (Rp)
+            <input type="text" id="limitKuotaInput" inputmode="numeric" required />
+          </label>
+          <label>
+            Batas Nongkrong / Bulan (Rp)
+            <input type="text" id="limitNongkrongInput" inputmode="numeric" required />
+          </label>
+          <div class="budget-actions">
+            <button type="submit" class="btn-primary">Simpan Anggaran</button>
+            <button type="button" id="exportCsvBtn" class="btn-soft">Unduh Laporan CSV</button>
+          </div>
+        </form>
+
+        <div id="budgetProgressList" class="budget-progress"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOMBOL "+" MELAYANG -->
+  <button id="fabBtn" class="fab" type="button" title="Tambah transaksi" aria-label="Tambah transaksi">+</button>
+
+  <!-- MODAL TAMBAH TRANSAKSI -->
+  <div id="txModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Tambah Catatan</h3>
+        <button id="closeModalBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <form id="txForm" class="modal-form">
+        <div class="type-switch">
+          <button type="button" id="typeExpenseBtn" class="switch-btn active">Pengeluaran</button>
+          <button type="button" id="typeIncomeBtn" class="switch-btn">Pemasukan</button>
+        </div>
+
+        <label>
+          Nominal (Rp)
+          <input type="text" id="txAmount" inputmode="numeric" placeholder="Contoh: 100.000" required />
+        </label>
+
+        <label>
+          Kategori
+          <input type="text" id="txCategory" placeholder="Jajan / Minuman / Kuota / Dikasih Uang" required />
+        </label>
+
+        <label>
+          Tanggal
+          <input type="date" id="txDate" min="2026-11-01" max="2027-04-30" required />
+        </label>
+
+        <label>
+          Catatan Singkat
+          <input type="text" id="txNote" placeholder="Misal: dikasih uang / beli kopi / jajanan" />
+        </label>
+
+        <button type="submit" class="btn-primary full-width">Simpan Catatan</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
