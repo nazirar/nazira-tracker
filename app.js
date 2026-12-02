@@ -1,5 +1,5 @@
-const SUPABASE_URL = "TEMPEL_PROJECT_URL_KAMU_DI_SINI";
-const SUPABASE_ANON_KEY = "TEMPEL_ANON_PUBLIC_KEY_KAMU_DI_SINI";
+const SUPABASE_URL = "https://atqovwnyunjxfiwtusgdh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_jPFeKowTb8YeUCK30YvMVQ_6YFkFBJS";
 const ROW_ID = "nazira_main";
 
 const STORAGE_KEY = "nazira_tracker_v1";
@@ -75,6 +75,7 @@ function loadLocalState() {
 }
 
 async function loadStateFromCloud() {
+  if (!SUPABASE_URL.startsWith("http")) return;
   try {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/tracker_state?id=eq.${ROW_ID}&select=data`,
@@ -103,6 +104,7 @@ async function loadStateFromCloud() {
 
 async function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (!SUPABASE_URL.startsWith("http")) return;
 
   try {
     await fetch(`${SUPABASE_URL}/rest/v1/tracker_state?id=eq.${ROW_ID}`, {
