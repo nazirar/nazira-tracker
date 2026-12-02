@@ -1,3 +1,7 @@
+const SUPABASE_URL = "TEMPEL_PROJECT_URL_KAMU_DI_SINI";
+const SUPABASE_ANON_KEY = "TEMPEL_ANON_PUBLIC_KEY_KAMU_DI_SINI";
+const ROW_ID = "nazira_main";
+
 const STORAGE_KEY = "nazira_tracker_v1";
 
 const MONTHS_PKL = [
@@ -21,8 +25,8 @@ const DEFAULT_STATE = {
   },
 };
 
-let state = loadState();
-let currentMonthIdx = 0; // Nov 2026
+let state = loadLocalState();
+let currentMonthIdx = 0;
 let selectedDateStr = "2026-11-27";
 let modalTxType = "expense";
 
@@ -55,7 +59,7 @@ function attachRupiahFormatter(inputEl) {
   "limitNongkrongInput",
 ].forEach((id) => attachRupiahFormatter(document.getElementById(id)));
 
-function loadState() {
+function loadLocalState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
@@ -70,8 +74,53 @@ function loadState() {
   }
 }
 
-function saveState() {
+async function loadStateFromCloud() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/tracker_state?id=eq.${ROW_ID}&select=data`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      }
+    );
+    const rows = await res.json();
+    if (rows && rows[0] && rows[0].data) {
+      state = {
+        transactions: rows[0].data.transactions || [],
+        wishlist: rows[0].data.wishlist || [],
+        budget: { ...DEFAULT_STATE.budget, ...(rows[0].data.budget || {}) },
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncBudgetForm();
+      renderAll();
+    }
+  } catch (err) {
+    console.error("Gagal ambil data dari Supabase:", err);
+  }
+}
+
+async function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/tracker_state?id=eq.${ROW_ID}`, {
+      method: "PATCH",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        data: state,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+  } catch (err) {
+    console.error("Gagal simpan ke Supabase:", err);
+  }
 }
 
 function formatRp(num) {
@@ -480,3 +529,4 @@ function renderAll() {
 
 syncBudgetForm();
 renderAll();
+loadStateFromCloud();
